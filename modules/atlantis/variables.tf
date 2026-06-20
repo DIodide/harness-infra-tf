@@ -81,8 +81,8 @@ variable "task_role_policy_arns" {
     to exactly what the managed resources need. Empty by default so nothing is
     over-granted accidentally.
   EOT
-  type    = list(string)
-  default = []
+  type        = list(string)
+  default     = []
 }
 
 variable "cpu" {
