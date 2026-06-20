@@ -1,0 +1,10 @@
+# Copy to terraform.tfvars (gitignored) and fill in.
+
+region = "us-east-1"
+
+# Cloudflare (harness.nz)
+cloudflare_zone_id    = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+cloudflare_account_id = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+web_worker_name       = "harness-web-staging"
+apex_hostname         = "staging.harness.nz"
+backend_hostname      = "backend-staging.harness.nz"

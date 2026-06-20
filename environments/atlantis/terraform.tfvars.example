@@ -1,0 +1,38 @@
+# Copy to terraform.tfvars (gitignored) and fill in.
+
+region = "us-east-1"
+
+# Networking — use the default VPC or a dedicated one. Need >= 2 public subnets
+# (different AZs) for the ALB.
+vpc_id             = "vpc-xxxxxxxx"
+public_subnet_ids  = ["subnet-aaaa", "subnet-bbbb"]
+service_subnet_ids = ["subnet-aaaa", "subnet-bbbb"]
+
+# ACM cert for atlantis.harness.nz (must be in this region, validated).
+certificate_arn = "arn:aws:acm:us-east-1:111122223333:certificate/xxxxxxxx"
+
+atlantis_url   = "https://atlantis.harness.nz"
+repo_allowlist = "github.com/DIodide/harness-infra-tf"
+github_user    = "harness-atlantis-bot"
+
+# Secrets created OUT OF BAND (e.g. `aws secretsmanager create-secret ...`).
+# Terraform only references the ARNs — values never enter state.
+#   ATLANTIS_GH_TOKEN          -> a GitHub PAT/app token for the bot
+#   ATLANTIS_GH_WEBHOOK_SECRET -> the shared secret configured on the GH webhook
+github_token_secret_arn = "arn:aws:secretsmanager:us-east-1:111122223333:secret:harness/atlantis/gh-token-xxxxxx"
+webhook_secret_arn      = "arn:aws:secretsmanager:us-east-1:111122223333:secret:harness/atlantis/webhook-secret-xxxxxx"
+
+# The Atlantis ALB is the apply control plane — do NOT leave it open. Restrict
+# to GitHub's published webhook (hook) egress ranges + your operator IPs.
+# GitHub publishes them at https://api.github.com/meta (the "hooks" list).
+alb_ingress_cidrs = [
+  "203.0.113.10/32", # operator IP (example)
+  # ...append GitHub hook CIDRs from api.github.com/meta...
+]
+
+# IAM policies Atlantis runs terraform under. Leave EMPTY here and attach a
+# least-privilege policy scoped to exactly what these roots manage (EC2/EIP/SG,
+# the API host IAM role+profile, ECS/EFS/ALB for atlantis, Secrets read, and the
+# S3/DynamoDB state backend). Do NOT use PowerUserAccess/AdministratorAccess —
+# this role can mutate all the managed infra on PR comment.
+task_role_policy_arns = []

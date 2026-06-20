@@ -1,0 +1,48 @@
+# Repo-level Atlantis configuration.
+# https://www.runatlantis.io/docs/repo-level-atlantis-yaml.html
+#
+# One project per Terraform root. Each project has its own remote state
+# (S3 key) and is planned/applied independently. Atlantis autoplans on PRs
+# that touch a project's dir or the modules it consumes, and applies only after
+# the PR is approved AND mergeable.
+#
+# NOTE: apply_requirements are enforced SERVER-SIDE (see modules/atlantis
+# repo_config: [approved, mergeable]) so a repo file can't weaken them, and they
+# are intentionally NOT set here — the server's allowed_overrides is empty.
+version: 3
+automerge: false
+parallel_plan: true
+parallel_apply: false # serialize applies; these roots can share the API host
+
+projects:
+  - name: atlantis
+    dir: environments/atlantis
+    workspace: default
+    terraform_version: v1.9.8
+    autoplan:
+      enabled: true
+      when_modified:
+        - "*.tf"
+        - "../../modules/atlantis/**/*.tf"
+
+  - name: production
+    dir: environments/production
+    workspace: default
+    terraform_version: v1.9.8
+    autoplan:
+      enabled: true
+      when_modified:
+        - "*.tf"
+        - "../../modules/network/**/*.tf"
+        - "../../modules/compute/**/*.tf"
+        - "../../modules/dns/**/*.tf"
+
+  - name: staging
+    dir: environments/staging
+    workspace: default
+    terraform_version: v1.9.8
+    autoplan:
+      enabled: true
+      when_modified:
+        - "*.tf"
+        - "../../modules/dns/**/*.tf"

@@ -1,0 +1,26 @@
+# Local Terraform working dirs
+**/.terraform/*
+.terraform.tfstate.lock.info
+
+# State files — never commit; state lives in S3 (see bootstrap/)
+*.tfstate
+*.tfstate.*
+
+# Real variable files may contain secrets/account-specific values.
+# Commit only the *.tfvars.example templates.
+*.tfvars
+!*.tfvars.example
+
+# Plan output
+*.tfplan
+plan.out
+
+# Crash logs
+crash.log
+crash.*.log
+
+# Editor / OS
+.DS_Store
+*.swp
+
+# NOTE: .terraform.lock.hcl IS committed (provider version pinning) — do not ignore it.

@@ -1,0 +1,15 @@
+# Reference copy of the Atlantis SERVER-side repo config.
+#
+# This module injects the equivalent config via the ATLANTIS_REPO_CONFIG_JSON
+# env var (see local.repo_config in main.tf), so you do NOT need to mount this
+# file — it's here for readability and as the source of truth if you switch to
+# mounting a file (ATLANTIS_REPO_CONFIG=/etc/atlantis/repos.yaml).
+#
+# Server-side config pins apply_requirements so a repo's atlantis.yaml cannot
+# weaken them, and locks down PR-driven execution: no overrides, no custom
+# workflows (define any workflows here, server-side, instead).
+repos:
+  - id: /.*/
+    apply_requirements: [approved, mergeable]
+    allowed_overrides: []
+    allow_custom_workflows: false

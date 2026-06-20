@@ -1,0 +1,51 @@
+name: Terraform CI
+
+# Fast, read-only checks on every PR (fmt + validate). These COMPLEMENT Atlantis:
+# Atlantis runs the authoritative plan/apply with cloud credentials; this job
+# just catches formatting and syntax errors without touching any backend.
+on:
+  pull_request:
+    paths:
+      - "**/*.tf"
+      - ".github/workflows/terraform.yml"
+  push:
+    branches: [main]
+    paths:
+      - "**/*.tf"
+
+permissions:
+  contents: read
+
+jobs:
+  fmt:
+    name: terraform fmt
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+      - name: terraform fmt -check
+        run: terraform fmt -check -recursive
+
+  validate:
+    name: terraform validate
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dir:
+          - bootstrap
+          - environments/atlantis
+          - environments/production
+          - environments/staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+      # `-backend=false` validates without configuring S3 (no creds needed).
+      - name: terraform init (no backend)
+        run: terraform -chdir=${{ matrix.dir }} init -backend=false
+      - name: terraform validate
+        run: terraform -chdir=${{ matrix.dir }} validate
