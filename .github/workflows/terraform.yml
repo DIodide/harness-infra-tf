@@ -4,6 +4,7 @@ name: Terraform CI
 # Atlantis runs the authoritative plan/apply with cloud credentials; this job
 # just catches formatting and syntax errors without touching any backend.
 on:
+  workflow_dispatch: {}
   pull_request:
     paths:
       - "**/*.tf"
@@ -12,6 +13,7 @@ on:
     branches: [main]
     paths:
       - "**/*.tf"
+      - ".github/workflows/terraform.yml"
 
 permissions:
   contents: read
